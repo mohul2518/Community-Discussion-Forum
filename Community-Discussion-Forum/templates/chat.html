@@ -1,0 +1,49 @@
+
+{% extends "base.html" %}
+
+{% block title %}Live Chat - CommunityHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h1>Community Live Chat 💬</h1>
+        <p>Connect and chat with other community members in real time.</p>
+
+        <div id="chat-status" style="margin:15px 0; color:#16a34a;">
+            Connecting to chat...
+        </div>
+
+        <div id="chat-messages"
+             style="height:350px; overflow-y:auto; background:#f8fafc;
+                    border:1px solid #e2e8f0; border-radius:10px;
+                    padding:15px; margin-bottom:20px;">
+
+            {% for message in messages %}
+            <div style="padding:10px; border-bottom:1px solid #e2e8f0;">
+                <strong>{{ message.username }}</strong>
+                <small style="color:#64748b;">
+                    {{ message.created_at.strftime('%I:%M %p') }}
+                </small>
+                <p style="white-space:pre-wrap;">{{ message.text }}</p>
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <form id="chat-form" style="display:flex; gap:10px;">
+            <input type="text" id="message-input"
+                   placeholder="Type your message..."
+                   maxlength="2000" required
+                   style="margin:0;">
+
+            <button type="submit" class="btn">Send</button>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}
+
+
+

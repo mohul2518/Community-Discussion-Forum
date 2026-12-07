@@ -1,0 +1,396 @@
+
+{% extends "base.html" %}
+
+{% block title %}Explore Community - CommunityHub{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <!-- HERO SECTION -->
+    <section class="dashboard-hero">
+        <div class="hero-content">
+            <div class="hero-label">
+                <span class="live-dot"></span>
+                YOUR COMMUNITY, YOUR VOICE
+            </div>
+
+            <h1>
+                Ideas become<br>
+                <span>conversations here.</span>
+            </h1>
+
+            <p>
+                Connect with people, exchange knowledge, ask questions,
+                and discover conversations that inspire you.
+            </p>
+
+            <div class="hero-actions">
+                <a href="#discussions" class="btn hero-primary">
+                    Explore Discussions →
+                </a>
+
+                {% if current_user.is_authenticated %}
+                    <a href="#create-post" class="btn hero-secondary">
+                        + Create a Post
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="btn hero-secondary">
+                        Join Community
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="hero-decoration">
+            <div class="hero-orbit orbit-one"></div>
+            <div class="hero-orbit orbit-two"></div>
+            <div class="hero-floating-card floating-one">
+                <span class="floating-icon">💡</span>
+                <span>Share an idea</span>
+            </div>
+            <div class="hero-floating-card floating-two">
+                <span class="floating-icon">💬</span>
+                <span>Start a conversation</span>
+            </div>
+            <div class="hero-center-icon">C</div>
+        </div>
+    </section>
+
+    <!-- STATISTICS -->
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon purple-icon">▤</div>
+            <div>
+                <span class="stat-number">{{ posts|length }}</span>
+                <span class="stat-label">Discussions</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon blue-icon">✎</div>
+            <div>
+                <span class="stat-number">
+                    {% set ns = namespace(total=0) %}
+                    {% for post in posts %}
+                        {% set ns.total = ns.total + (post.comments|length) %}
+                    {% endfor %}
+                    {{ ns.total }}
+                </span>
+                <span class="stat-label">Comments</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green-icon">↗</div>
+            <div>
+                <span class="stat-number">Live</span>
+                <span class="stat-label">Community Chat</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN DASHBOARD -->
+    <div class="dashboard-grid">
+
+        <section class="discussion-section" id="discussions">
+
+            <div class="dashboard-heading">
+                <div>
+                    <span class="eyebrow">COMMUNITY FEED</span>
+                    <h2>Explore discussions</h2>
+                    <p>Discover what the community is talking about.</p>
+                </div>
+
+                <span class="discussion-count">
+                    {{ posts|length }} posts
+                </span>
+            </div>
+
+            <!-- SEARCH -->
+            <div class="search-box">
+                <span class="search-symbol">⌕</span>
+                <input type="search"
+                       id="discussion-search"
+                       placeholder="Search discussions, topics or members...">
+                <span class="search-hint">SEARCH</span>
+            </div>
+
+            <!-- CATEGORY FILTERS -->
+            <div class="category-filter">
+                <button class="filter-chip active" data-filter="all">
+                    All Discussions
+                </button>
+                <button class="filter-chip" data-filter="technology">
+                    💻 Technology
+                </button>
+                <button class="filter-chip" data-filter="education">
+                    📚 Education
+                </button>
+                <button class="filter-chip" data-filter="general">
+                    🌐 General
+                </button>
+                <button class="filter-chip" data-filter="programming">
+                    👨‍💻 Programming
+                </button>
+            </div>
+
+            <!-- CREATE POST -->
+            {% if current_user.is_authenticated %}
+            <div class="create-post-card" id="create-post">
+                <div class="create-post-heading">
+                    <div class="create-avatar">
+                        {{ current_user.name[0]|upper }}
+                    </div>
+                    <div>
+                        <strong>Start a discussion</strong>
+                        <p>Share something with your community.</p>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('create_post') }}">
+                    <input type="text"
+                           name="title"
+                           placeholder="Give your discussion an interesting title..."
+                           maxlength="150"
+                           required>
+
+                    <textarea name="content"
+                              placeholder="What would you like to talk about?"
+                              required></textarea>
+
+                    <div class="create-post-bottom">
+                        <select name="category" required>
+                            <option value="General">🌐 General</option>
+                            <option value="Technology">💻 Technology</option>
+                            <option value="Education">📚 Education</option>
+                            <option value="Programming">👨‍💻 Programming</option>
+                        </select>
+
+                        <button type="submit" class="btn publish-btn">
+                            Publish Discussion →
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- DISCUSSION FEED -->
+            <div id="discussion-list">
+
+                {% for post in posts %}
+                <article class="discussion-card"
+                         data-category="{{ post.category|lower }}"
+                         data-search="{{ (post.title ~ ' ' ~ post.content ~ ' ' ~ post.author.name ~ ' ' ~ post.category)|lower }}">
+
+                    <div class="discussion-top">
+                        <span class="discussion-category">
+                            {{ post.category }}
+                        </span>
+
+                        <span class="discussion-date">
+                            {{ post.created_at.strftime('%d %b %Y') }}
+                        </span>
+                    </div>
+
+                    <h3>
+                        <a href="{{ url_for('post_detail', post_id=post.id) }}">
+                            {{ post.title }}
+                        </a>
+                    </h3>
+
+                    <p class="discussion-description">
+                        {{ post.content|truncate(220) }}
+                    </p>
+
+                    <div class="discussion-bottom">
+                        <div class="author-info">
+                            <div class="author-avatar">
+                                {{ post.author.name[0]|upper }}
+                            </div>
+                            <div>
+                                <strong>{{ post.author.name }}</strong>
+                                <span>Community member</span>
+                            </div>
+                        </div>
+
+                        <div class="discussion-actions">
+                            <span>▲ {{ post.score }}</span>
+                            <span>💬 {{ post.comments|length }}</span>
+                            <a href="{{ url_for('post_detail', post_id=post.id) }}">
+                                Read more →
+                            </a>
+                        </div>
+                    </div>
+
+                </article>
+                {% else %}
+                <div class="empty-discussions">
+                    <div class="empty-icon">✦</div>
+                    <h3>No discussions yet</h3>
+                    <p>Be the first to share an idea with the community.</p>
+                </div>
+                {% endfor %}
+
+                <div class="empty-discussions" id="no-search-results" hidden>
+                    <div class="empty-icon">⌕</div>
+                    <h3>No matching discussions</h3>
+                    <p>Try another search or select a different category.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="dashboard-sidebar">
+
+            <div class="sidebar-panel welcome-panel">
+                <div class="sidebar-panel-icon">✦</div>
+                <span class="eyebrow">WELCOME TO THE HUB</span>
+                <h3>A community built around ideas.</h3>
+                <p>
+                    Ask questions, exchange knowledge and learn
+                    something new from other members.
+                </p>
+                {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('register') }}" class="sidebar-link">
+                        Become a member →
+                    </a>
+                {% else %}
+                    <a href="#create-post" class="sidebar-link">
+                        Share your thoughts →
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="sidebar-panel">
+                <div class="sidebar-title">
+                    <h3>Popular topics</h3>
+                    <span>✦</span>
+                </div>
+
+                <button class="topic-item" data-topic="technology">
+                    <span class="topic-icon">💻</span>
+                    <span>Technology</span>
+                    <span class="topic-arrow">→</span>
+                </button>
+
+                <button class="topic-item" data-topic="programming">
+                    <span class="topic-icon">👨‍💻</span>
+                    <span>Programming</span>
+                    <span class="topic-arrow">→</span>
+                </button>
+
+                <button class="topic-item" data-topic="education">
+                    <span class="topic-icon">📚</span>
+                    <span>Education</span>
+                    <span class="topic-arrow">→</span>
+                </button>
+
+                <button class="topic-item" data-topic="general">
+                    <span class="topic-icon">🌐</span>
+                    <span>General</span>
+                    <span class="topic-arrow">→</span>
+                </button>
+            </div>
+
+            <div class="sidebar-panel chat-promo">
+                <div class="chat-promo-icon">💬</div>
+                <h3>Join the conversation</h3>
+                <p>Connect with other members in our live community chat.</p>
+
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('chat') }}" class="btn chat-button">
+                        Open Live Chat →
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn chat-button">
+                        Login to Chat →
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="community-note">
+                <span>♥</span>
+                Be respectful. Be helpful. Build together.
+            </div>
+
+        </aside>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("discussion-search");
+    const cards = Array.from(document.querySelectorAll(".discussion-card"));
+    const filters = document.querySelectorAll(".filter-chip");
+    const topicButtons = document.querySelectorAll(".topic-item");
+    const noResults = document.getElementById("no-search-results");
+
+    let activeCategory = "all";
+
+    function filterDiscussions() {
+        const searchText = searchInput.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        cards.forEach(function (card) {
+            const category = card.dataset.category || "";
+            const searchable = card.dataset.search || "";
+
+            const matchesCategory =
+                activeCategory === "all" ||
+                category.includes(activeCategory);
+
+            const matchesSearch = searchable.includes(searchText);
+            const visible = matchesCategory && matchesSearch;
+
+            card.hidden = !visible;
+
+            if (visible) {
+                visibleCount++;
+            }
+        });
+
+        if (noResults) {
+            noResults.hidden = visibleCount !== 0;
+        }
+    }
+
+    filters.forEach(function (button) {
+        button.addEventListener("click", function () {
+            filters.forEach(item => item.classList.remove("active"));
+            button.classList.add("active");
+
+            activeCategory = button.dataset.filter;
+            filterDiscussions();
+        });
+    });
+
+    topicButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            activeCategory = button.dataset.topic;
+
+            filters.forEach(function (item) {
+                item.classList.toggle(
+                    "active",
+                    item.dataset.filter === activeCategory
+                );
+            });
+
+            filterDiscussions();
+
+            document.getElementById("discussions").scrollIntoView({
+                behavior: "smooth"
+            });
+        });
+    });
+
+    searchInput.addEventListener("input", filterDiscussions);
+});
+</script>
+{% endblock %}

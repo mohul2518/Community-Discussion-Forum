@@ -1,0 +1,119 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-page">
+    <div class="auth-showcase">
+        <div class="auth-showcase-content">
+            <div class="auth-brand">
+                <span class="auth-brand-icon">C</span>
+                <span>CommunityHub</span>
+            </div>
+
+            <div class="auth-message">
+                <span class="auth-tag">YOUR COMMUNITY. YOUR VOICE.</span>
+                <h1>Great conversations begin with a simple hello.</h1>
+                <p>
+                    Connect with people, share your ideas, discover new
+                    perspectives and become part of something meaningful.
+                </p>
+            </div>
+
+            <div class="auth-bottom">
+                <div class="auth-avatar-stack">
+                    <span>A</span>
+                    <span>P</span>
+                    <span>R</span>
+                    <span>+</span>
+                </div>
+                <p>A place for ideas, discussions and connections.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-form-section">
+        <div class="auth-form-container">
+            <div class="auth-mobile-brand">CommunityHub</div>
+
+            <span class="auth-welcome">WELCOME BACK</span>
+            <h2>Sign in to your account</h2>
+            <p class="auth-subtitle">
+                Enter your details to continue your conversations.
+            </p>
+
+            <form method="POST" class="premium-auth-form">
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            onclick="togglePassword()"
+                        >Show</button>
+                    </div>
+                </div>
+
+                <div class="auth-options">
+                    <label class="remember-option">
+                        <input type="checkbox" name="remember">
+                        <span>Remember me</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="auth-submit-btn">
+                    Sign In <span>→</span>
+                </button>
+            </form>
+
+            <div class="auth-divider">
+                <span>NEW TO COMMUNITYHUB?</span>
+            </div>
+
+            <a href="{{ url_for('register') }}" class="auth-register-btn">
+                Create an account
+            </a>
+
+            <p class="auth-terms">
+                By continuing, you agree to use our community respectfully.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePassword() {
+    const password = document.getElementById("password");
+    const button = document.querySelector(".password-toggle");
+
+    if (password.type === "password") {
+        password.type = "text";
+        button.textContent = "Hide";
+    } else {
+        password.type = "password";
+        button.textContent = "Show";
+    }
+}
+</script>
+{% endblock %}
